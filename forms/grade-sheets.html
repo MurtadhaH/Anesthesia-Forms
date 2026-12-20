@@ -102,10 +102,10 @@
             </select>
           </div>
           <div class="form-group">
-            <label class="question-title" for="teacherSelect">اسم التدريسي <span class="req">*</span></label>
-            <select id="teacherSelect" required disabled>
-              <option value="">-- اختر الصفة الوظيفية أولاً --</option>
-            </select>
+            <label class="question-title" for="teacherInput">اسم التدريسي <span class="req">*</span></label>
+            <input type="text" id="teacherInput" list="teacherDatalist" placeholder="اختر من القائمة أو اكتب الاسم إذا لم يكن موجوداً" autocomplete="off" required>
+            <datalist id="teacherDatalist"></datalist>
+            <div class="hint">يمكنك الاختيار من القائمة المنسدلة أو كتابة الاسم يدوياً مع اللقب العلمي</div>
           </div>
         </div>
 
@@ -124,6 +124,7 @@
             <div class="radio-group horizontal">
               <label class="radio-option"><input type="radio" name="studyType" value="صباحي" required> صباحي</label>
               <label class="radio-option"><input type="radio" name="studyType" value="مسائي"> مسائي</label>
+              <label class="radio-option"><input type="radio" name="studyType" value="صباحي + مسائي"> صباحي + مسائي</label>
             </div>
           </div>
         </div>
@@ -185,11 +186,15 @@
 <script src="../js/core.js"></script>
 <script>
   const FORM_ID = "grade_sheets";
+  const DRAFT_STORAGE_KEY = "anesthesia_dept_grade_sheets_draft";
   const MAX_FILE_SIZE = 15 * 1024 * 1024; // 15 MB
 
   const roleSelect = document.getElementById("roleSelect");
-  const teacherSelect = document.getElementById("teacherSelect");
+  const teacherInput = document.getElementById("teacherInput");
+  const teacherDatalist = document.getElementById("teacherDatalist");
   const subjectSelect = document.getElementById("subjectSelect");
+  const groupsInput = document.getElementById("groupsInput");
+  const notesInput = document.getElementById("notesInput");
   const fileInput = document.getElementById("gradeFileInput");
   const dropZone = document.getElementById("dropZone");
   const fileInfo = document.getElementById("fileSelectedInfo");
@@ -290,22 +295,75 @@
     });
   }
 
-  function populateTeachers(role, selected = "") {
-    teacherSelect.innerHTML = '<option value="">-- اختر اسم التدريسي --</option>';
-    const list = PortalCore.data && PortalCore.data.teachers ? PortalCore.data.teachers[role] : null;
-    if (role && list) {
-      teacherSelect.disabled = false;
-      list.forEach(name => {
+  // تعبئة قائمة الاقتراحات للتدريسيين (مع السماح بالكتابة اليدوية)
+  function populateTeachers(role) {
+    teacherDatalist.innerHTML = "";
+    const teachersObj = PortalCore.data && PortalCore.data.teachers ? PortalCore.data.teachers : {};
+    let list = [];
+    if (role && teachersObj[role]) {
+      list = teachersObj[role];
+    } else {
+      // في حال لم تُختر الصفة بعد، نعرض جميع الأسماء كاقتراحات
+      list = [...(teachersObj["ملاك"] || []), ...(teachersObj["محاضر"] || [])];
+    }
+    list.forEach(name => {
+      const opt = document.createElement("option");
+      opt.value = name;
+      teacherDatalist.appendChild(opt);
+    });
+  }
+
+  function populateSubjects(stage, selectedSubject = "") {
+    subjectSelect.innerHTML = '<option value="">-- اختر المادة الدراسية --</option>';
+    const list = PortalCore.data && PortalCore.data.subjects ? PortalCore.data.subjects[stage] : [];
+    if (stage && list && list.length > 0) {
+      subjectSelect.disabled = false;
+      list.forEach(sub => {
         const opt = document.createElement("option");
-        opt.value = name;
-        opt.textContent = name;
-        if (name === selected) opt.selected = true;
-        teacherSelect.appendChild(opt);
+        opt.value = sub;
+        opt.textContent = sub;
+        if (sub === selectedSubject) opt.selected = true;
+        subjectSelect.appendChild(opt);
       });
     } else {
-      teacherSelect.disabled = true;
-      teacherSelect.innerHTML = '<option value="">-- اختر الصفة الوظيفية أولاً --</option>';
+      subjectSelect.disabled = true;
+      subjectSelect.innerHTML = '<option value="">-- لا توجد مواد مسجلة لهذه المرحلة --</option>';
     }
+  }
+
+  // حفظ مسودة الحقول في ذاكرة المتصفح (عدا الملف)
+  function saveDraft() {
+    const stageEl = document.querySelector('input[name="stage"]:checked');
+    const studyEl = document.querySelector('input[name="studyType"]:checked');
+    const subTypeEl = document.querySelector('input[name="subjectType"]:checked');
+    const pledgeEl = document.querySelector('input[name="pledge"]:checked');
+
+    const draft = {
+      role: roleSelect.value,
+      teacher: teacherInput.value,
+      stage: stageEl ? stageEl.value : "",
+      studyType: studyEl ? studyEl.value : "",
+      subject: subjectSelect.value,
+      subjectType: subTypeEl ? subTypeEl.value : "",
+      groups: groupsInput.value,
+      notes: notesInput.value,
+      pledge: pledgeEl ? pledgeEl.value : ""
+    };
+    localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+  }
+
+  function loadDraft() {
+    try {
+      return JSON.parse(localStorage.getItem(DRAFT_STORAGE_KEY) || "null");
+    } catch {
+      return null;
+    }
+  }
+
+  function setRadioValue(name, value) {
+    if (!value) return;
+    const el = document.querySelector(`input[name="${name}"][value="${CSS.escape(value)}"]`);
+    if (el) el.checked = true;
   }
 
   window.addEventListener("DOMContentLoaded", async () => {
@@ -326,11 +384,31 @@
       roleSelect.disabled = false;
       submitBtn.disabled = false;
 
-      const saved = PortalCore.getSavedProfile();
-      if (saved && saved.role && data.teachers[saved.role]) {
-        roleSelect.value = saved.role;
-        populateTeachers(saved.role, saved.teacher || "");
-        if (saved.teacher) document.getElementById("autofillNotice").style.display = "block";
+      // استرجاع المسودة المحفوظة أو الملف الشخصي المحفوظ
+      const draft = loadDraft();
+      const savedProfile = PortalCore.getSavedProfile();
+
+      const restoredRole = (draft && draft.role) ? draft.role : (savedProfile && savedProfile.role ? savedProfile.role : "");
+      const restoredTeacher = (draft && draft.teacher) ? draft.teacher : (savedProfile && savedProfile.teacher ? savedProfile.teacher : "");
+
+      if (restoredRole) roleSelect.value = restoredRole;
+      populateTeachers(restoredRole);
+      if (restoredTeacher) {
+        teacherInput.value = restoredTeacher;
+        document.getElementById("autofillNotice").textContent = "✓ تم استرجاع آخر اختياراتك المحفوظة تلقائياً من المتصفح (عدا الملف المرفق).";
+        document.getElementById("autofillNotice").style.display = "block";
+      }
+
+      if (draft) {
+        if (draft.stage) {
+          setRadioValue("stage", draft.stage);
+          populateSubjects(draft.stage, draft.subject || "");
+        }
+        setRadioValue("studyType", draft.studyType);
+        setRadioValue("subjectType", draft.subjectType);
+        if (draft.groups) groupsInput.value = draft.groups;
+        if (draft.notes) notesInput.value = draft.notes;
+        setRadioValue("pledge", draft.pledge);
       }
     } catch {
       const banner = document.getElementById("loadingBanner");
@@ -340,32 +418,30 @@
     }
   });
 
+  // حفظ التغييرات تلقائياً عند تعديل أي حقل
   roleSelect.addEventListener("change", () => {
     populateTeachers(roleSelect.value);
-    PortalCore.saveProfile(roleSelect.value, "");
+    PortalCore.saveProfile(roleSelect.value, teacherInput.value.trim());
+    saveDraft();
   });
-  teacherSelect.addEventListener("change", () => {
-    PortalCore.saveProfile(roleSelect.value, teacherSelect.value);
+
+  teacherInput.addEventListener("input", () => {
+    PortalCore.saveProfile(roleSelect.value, teacherInput.value.trim());
+    saveDraft();
   });
 
   document.querySelectorAll('input[name="stage"]').forEach(radio => {
     radio.addEventListener("change", function() {
-      const stage = this.value;
-      subjectSelect.innerHTML = '<option value="">-- اختر المادة الدراسية --</option>';
-      const list = PortalCore.data && PortalCore.data.subjects ? PortalCore.data.subjects[stage] : [];
-      if (stage && list && list.length > 0) {
-        subjectSelect.disabled = false;
-        list.forEach(sub => {
-          const opt = document.createElement("option");
-          opt.value = sub;
-          opt.textContent = sub;
-          subjectSelect.appendChild(opt);
-        });
-      } else {
-        subjectSelect.disabled = true;
-        subjectSelect.innerHTML = '<option value="">-- لا توجد مواد مسجلة لهذه المرحلة --</option>';
-      }
+      populateSubjects(this.value);
+      saveDraft();
     });
+  });
+
+  subjectSelect.addEventListener("change", saveDraft);
+  groupsInput.addEventListener("input", saveDraft);
+  notesInput.addEventListener("input", saveDraft);
+  document.querySelectorAll('input[name="studyType"], input[name="subjectType"], input[name="pledge"]').forEach(radio => {
+    radio.addEventListener("change", saveDraft);
   });
 
   form.addEventListener("submit", async (e) => {
@@ -377,12 +453,19 @@
       return;
     }
 
+    const currentRole = roleSelect.value;
+    const currentTeacher = teacherInput.value.trim();
+    if (!currentTeacher) {
+      statusBox.textContent = "يرجى اختيار أو كتابة اسم التدريسي.";
+      statusBox.className = "status-box status-error";
+      statusBox.style.display = "block";
+      return;
+    }
+
     submitBtn.disabled = true;
     submitBtn.textContent = "جاري رفع الملف وحفظه في أرشيف القسم...";
     statusBox.style.display = "none";
 
-    const currentRole = roleSelect.value;
-    const currentTeacher = teacherSelect.value;
     PortalCore.saveProfile(currentRole, currentTeacher);
 
     try {
@@ -394,8 +477,8 @@
         studyType: document.querySelector('input[name="studyType"]:checked').value,
         subject: subjectSelect.value,
         subjectType: document.querySelector('input[name="subjectType"]:checked').value,
-        groups: document.getElementById("groupsInput").value.trim() || "الكل",
-        notes: document.getElementById("notesInput").value.trim(),
+        groups: groupsInput.value.trim() || "الكل",
+        notes: notesInput.value.trim(),
         file: {
           name: selectedFile.name,
           mimeType: selectedFile.type || "application/octet-stream",
@@ -407,13 +490,16 @@
       statusBox.className = "status-box status-success";
       statusBox.style.display = "block";
 
+      // تفريغ الحقول بعد النجاح مع الإبقاء على بيانات التدريسي
       form.reset();
       selectedFile = null;
       fileInfo.style.display = "none";
       roleSelect.value = currentRole;
-      populateTeachers(currentRole, currentTeacher);
+      populateTeachers(currentRole);
+      teacherInput.value = currentTeacher;
       subjectSelect.disabled = true;
       subjectSelect.innerHTML = '<option value="">-- اختر المرحلة الدراسية أولاً --</option>';
+      localStorage.removeItem(DRAFT_STORAGE_KEY);
     } catch (err) {
       if (err.message === "AUTH_EXPIRED") {
         alert("انتهت جلسة تسجيل الدخول بحساب Google. يرجى تسجيل الدخول مجدداً.");
