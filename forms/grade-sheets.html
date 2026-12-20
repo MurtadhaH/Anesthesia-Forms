@@ -419,7 +419,7 @@
         alert("انتهت جلسة تسجيل الدخول بحساب Google. يرجى تسجيل الدخول مجدداً.");
         updateViewState();
       } else {
-        statusBox.textContent = "حدث خطأ أثناء رفع الملف، يرجى المحاولة مرة أخرى.";
+        statusBox.textContent = "فشل رفع الملف: " + (err.message || "حدث خطأ غير متوقع، يرجى المحاولة مرة أخرى.");
         statusBox.className = "status-box status-error";
         statusBox.style.display = "block";
       }

@@ -145,7 +145,7 @@ const PortalCore = {
     return { isOpen: true, message: "", meta: formMeta };
   },
 
-  // إرسال أي استمارة إلى Apps Script
+  // إرسال أي استمارة إلى Apps Script مع قراءة الرد الحقيقي من الخادم
   async submitForm(formId, payload) {
     const auth = this.getValidAuth();
     if (!auth) throw new Error("AUTH_EXPIRED");
@@ -156,12 +156,27 @@ const PortalCore = {
       ...payload
     };
 
-    await fetch(APP_CONFIG.SCRIPT_URL, {
+    const response = await fetch(APP_CONFIG.SCRIPT_URL, {
       method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(fullPayload)
     });
+
+    if (!response.ok) {
+      throw new Error("تعذر الاتصال بالخادم (رمز الخطأ: " + response.status + ")");
+    }
+
+    let result;
+    try {
+      result = await response.json();
+    } catch {
+      throw new Error("استجابة غير متوقعة من الخادم. يرجى المحاولة لاحقاً أو مراجعة مسؤول النظام.");
+    }
+
+    if (!result || result.status !== "success") {
+      throw new Error((result && result.message) ? result.message : "فشل حفظ البيانات في الخادم.");
+    }
+
     return auth.email;
   }
 };

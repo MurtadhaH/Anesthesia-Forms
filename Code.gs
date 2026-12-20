@@ -188,6 +188,7 @@ function verifyGoogleToken(idToken) {
 
 // دالة POST الموحدة لاستقبال جميع الاستمارات
 function doPost(e) {
+  try {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const data = JSON.parse(e.postData.contents);
   const formId = data.formId || "monthly_progress";
@@ -317,4 +318,10 @@ function doPost(e) {
 
   return ContentService.createTextOutput(JSON.stringify({ status: "error", message: "استمارة غير معروفة" }))
     .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({
+      status: "error",
+      message: err && err.message ? err.message : "حدث خطأ داخلي في الخادم أثناء حفظ البيانات."
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
 }
