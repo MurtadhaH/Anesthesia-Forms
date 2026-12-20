@@ -253,6 +253,13 @@ function doPost(e) {
           .setMimeType(ContentService.MimeType.JSON);
       }
 
+      // التحقق من أن الملف المرفوع هو Excel حصراً (.xlsx / .xlsm / .xls)
+      const uploadedName = (data.file && data.file.name) ? data.file.name.toString().toLowerCase().trim() : "";
+      if (!(/\.(xlsx|xlsm|xls)$/.test(uploadedName))) {
+        return ContentService.createTextOutput(JSON.stringify({ status: "error", message: "يُسمح برفع ملفات Excel فقط (.xlsx, .xlsm, .xls)" }))
+          .setMimeType(ContentService.MimeType.JSON);
+      }
+
       // حفظ الملف تلقائياً في مجلد فرعي باسم الاستمارة داخل مجلد الرفع الرئيسي
       const folderName = (formMeta && formMeta.title) ? formMeta.title : "استمارة تسليم قوائم الدرجات";
       const filePrefix = `${data.stage}_${data.studyType}_${data.subject}_${data.subjectType}_${data.teacher}`
