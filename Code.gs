@@ -1,8 +1,9 @@
 const SHEET_DATA = "البيانات";
 const SHEET_SETTINGS = "الاعدادات";
-const SHEET_MONTHLY_RESPONSES = "الردود";
-const SHEET_SHARED_MEAL = "وجبة_القسم";
-const SHEET_GRADE_SHEETS = "قوائم_الدرجات";
+const SHEET_MONTHLY_RESPONSES = "ردود_الإنجاز_الشهري";
+const SHEET_SHARED_MEAL = "ردود_سفرة_القسم";
+const SHEET_GRADE_SHEETS = "ردود_قوائم_الدرجات";
+const SHEET_FEEDBACK = "البلاغات_والملاحظات";
 
 // قراءة الإعدادات العامة وجدول الاستمارات من ورقة "الاعدادات"
 function getSettingsAndForms(ss) {
@@ -93,10 +94,11 @@ function saveUploadedFileToDrive(rootFolderInput, formFolderName, fileData, cust
   };
 }
 
-// دالة لاختبار ومنح صلاحية Google Drive مرة واحدة من المحرر
+// دالة لاختبار ومنح صلاحية الكتابة الكاملة على Google Drive مرة واحدة من المحرر
 function testDrivePermission() {
-  const name = DriveApp.getRootFolder().getName();
-  console.log("Drive permission OK. Root folder:", name);
+  const temp = DriveApp.createFile("test_perm.txt", "ok");
+  temp.setTrashed(true);
+  console.log("Full Drive Write Permission OK!");
 }
 
 // قراءة حجوزات وجبة القسم المشتركة
@@ -313,6 +315,31 @@ function doPost(e) {
       } finally {
         lock.releaseLock();
       }
+    }
+
+    case "feedback": {
+      let fbSheet = ss.getSheetByName(SHEET_FEEDBACK);
+      if (!fbSheet) {
+        fbSheet = ss.insertSheet(SHEET_FEEDBACK);
+        fbSheet.setRightToLeft(true);
+        fbSheet.appendRow(["التاريخ والوقت", "الصفحة / الاستمارة", "نوع البلاغ", "التفاصيل", "اسم التدريسي", "البريد الإلكتروني", "حالة المعالجة"]);
+      }
+      const message = data.message ? data.message.toString().trim() : "";
+      if (!message) {
+        return ContentService.createTextOutput(JSON.stringify({ status: "error", message: "يرجى كتابة تفاصيل الملاحظة أو الخطأ." }))
+          .setMimeType(ContentService.MimeType.JSON);
+      }
+      fbSheet.appendRow([
+        new Date(),
+        data.page || "",
+        data.type || "خطأ تقني",
+        message,
+        data.teacher || "",
+        data.email || "",
+        "جديد"
+      ]);
+      return ContentService.createTextOutput(JSON.stringify({ status: "success" }))
+        .setMimeType(ContentService.MimeType.JSON);
     }
   }
 
