@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>استمارة تسليم قوائم الدرجات - قسم تقنيات التخدير</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    .file-drop-zone {
+      border: 2px dashed var(--primary);
+      border-radius: 10px;
+      padding: 26px 20px;
+      text-align: center;
+      background: #f4fafb;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .file-drop-zone:hover, .file-drop-zone.dragover {
+      background: var(--primary-light);
+      border-color: var(--primary-hover);
+    }
+    .file-drop-icon { font-size: 34px; margin-bottom: 8px; }
+    .file-drop-text { font-weight: bold; color: var(--primary); font-size: 15px; }
+    .file-drop-sub { font-size: 13px; color: #566573; margin-top: 4px; }
+    .file-selected-info {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: #d4efdf;
+      color: var(--success);
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 14px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="main-wrapper">
+  <div class="form-container">
+    <div class="top-nav">
+      <a href="../index.html">→ العودة إلى الصفحة الرئيسية للاستمارات</a>
+      <span id="termBadge" style="color: #566573; font-weight: bold;">قسم تقنيات التخدير</span>
+    </div>
+
+    <header class="form-header">
+      <div class="header-branding">
+        <img src="../logo.png" alt="شعار الجامعة الإسلامية - كلية التقنيات الطبية" class="uni-logo">
+        <div class="uni-header-text">
+          <div class="uni-meta">الجامعة الإسلامية / كلية التقنيات الطبية — قسم تقنيات التخدير</div>
+          <h1>استمارة تسليم قوائم الدرجات (السعي)</h1>
+        </div>
+      </div>
+      <p>يرجى اختيار بيانات المادة ورفع ملف قائمة الدرجات المكتمل (بصيغة Excel أو PDF). يتم أرشفة الملف تلقائياً في سجل القسم وتوثيقه ببريدك الإلكتروني.</p>
+      <div class="required-note">* تشير إلى أنّ السؤال مطلوب</div>
+    </header>
+
+    <!-- شريط توثيق البريد -->
+    <div class="google-auth-card" style="margin: 0; border-radius: 0; box-shadow: none; border-bottom: 1px solid var(--border); border-right: none; background: #f8f9fa;">
+      <div class="auth-info">
+        <img id="userAvatar" class="auth-avatar" src="" alt="صورة المستخدم">
+        <div>
+          <div id="userEmailDisplay" class="auth-email">غير مسجل الدخول</div>
+          <div id="userStatusDisplay" class="auth-sub">سيتم تسجيل البريد الإلكتروني المرتبط بحسابك عند الرفع</div>
+        </div>
+      </div>
+      <button type="button" id="switchAccountBtn" class="btn-logout" onclick="handleLogout()">تبديل الحساب</button>
+    </div>
+
+    <!-- بوابة الإغلاق -->
+    <div id="closedGate" class="closed-gate">
+      <h2>هذه الاستمارة مغلقة حالياً</h2>
+      <p id="closedMessageText">التقديم غير متاح في الوقت الحالي.</p>
+      <a href="../index.html" class="btn-open" style="max-width: 260px; margin: 0 auto;">العودة للرئيسية</a>
+    </div>
+
+    <!-- بوابة تسجيل الدخول -->
+    <div id="authGate" class="auth-gate">
+      <h2>يرجى تسجيل الدخول بحساب Google للمتابعة</h2>
+      <p>لضمان موثوقية قوائم الدرجات وتوثيق هوية التدريسي، يرجى تسجيل الدخول بحسابك في Google.</p>
+      <div id="googleBtnGate" class="google-btn-center"></div>
+    </div>
+
+    <!-- جسم الاستمارة -->
+    <div id="formBody" class="form-body">
+      <div id="loadingBanner" class="loading-banner">جاري تحميل قائمة التدريسيين والمواد...</div>
+      <div id="autofillNotice" class="autofill-notice">✓ تم استرجاع اسمك وصفتك الوظيفية تلقائياً من بياناتك المحفوظة في المتصفح.</div>
+
+      <form id="gradeForm">
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="question-title" for="roleSelect">الصفة الوظيفية للتدريسي <span class="req">*</span></label>
+            <select id="roleSelect" required disabled>
+              <option value="">-- اختر الصفة الوظيفية --</option>
+              <option value="ملاك">ملاك</option>
+              <option value="محاضر">محاضر</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="question-title" for="teacherSelect">اسم التدريسي <span class="req">*</span></label>
+            <select id="teacherSelect" required disabled>
+              <option value="">-- اختر الصفة الوظيفية أولاً --</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="question-title">المرحلة الدراسية <span class="req">*</span></label>
+            <div class="radio-group horizontal">
+              <label class="radio-option"><input type="radio" name="stage" value="الأول" required> الأول</label>
+              <label class="radio-option"><input type="radio" name="stage" value="الثاني"> الثاني</label>
+              <label class="radio-option"><input type="radio" name="stage" value="الثالث"> الثالث</label>
+              <label class="radio-option"><input type="radio" name="stage" value="الرابع"> الرابع</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="question-title">نوع الدراسة <span class="req">*</span></label>
+            <div class="radio-group horizontal">
+              <label class="radio-option"><input type="radio" name="studyType" value="صباحي" required> صباحي</label>
+              <label class="radio-option"><input type="radio" name="studyType" value="مسائي"> مسائي</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="question-title" for="subjectSelect">المادة <span class="req">*</span></label>
+            <select id="subjectSelect" required disabled>
+              <option value="">-- اختر المرحلة الدراسية أولاً --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="question-title">نوع المادة / القائمة <span class="req">*</span></label>
+            <div class="radio-group horizontal" style="padding-top: 8px;">
+              <label class="radio-option"><input type="radio" name="subjectType" value="نظري" required> نظري</label>
+              <label class="radio-option"><input type="radio" name="subjectType" value="عملي"> عملي</label>
+              <label class="radio-option"><input type="radio" name="subjectType" value="نظري + عملي"> نظري + عملي</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="question-title" for="groupsInput">الكروبات / الشعب المشمولة في القائمة</label>
+          <input type="text" id="groupsInput" placeholder="اتركه فارغاً إذا كانت القائمة تشمل جميع الشعب، أو اكتب مثلاً: A1, A2, B2">
+        </div>
+
+        <!-- منطقة رفع ملف الدرجات -->
+        <div class="form-group">
+          <label class="question-title">ملف قائمة الدرجات (Excel أو PDF) <span class="req">*</span></label>
+          <div id="dropZone" class="file-drop-zone" onclick="document.getElementById('gradeFileInput').click()">
+            <div class="file-drop-icon">📊</div>
+            <div class="file-drop-text">اضغط هنا لاختيار الملف أو اسحبه وأفلته هنا</div>
+            <div class="file-drop-sub">الصيغ المدعومة: .xlsx ، .xls ، .pdf (الحد الأقصى 15 ميجابايت)</div>
+          </div>
+          <input type="file" id="gradeFileInput" accept=".xlsx,.xls,.pdf" style="display:none;" required>
+          <div id="fileSelectedInfo" class="file-selected-info"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="question-title" for="notesInput">ملاحظات إضافية (اختياري)</label>
+          <textarea id="notesInput" rows="2" placeholder="أي ملاحظة تخص الطلبة المحملين أو الاستضافة أو الدرجات..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="question-title">أتعهد بدقة ومطابقة الدرجات المرفوعة مع السجلات الرسمية <span class="req">*</span></label>
+          <div class="radio-group">
+            <label class="radio-option"><input type="radio" name="pledge" value="نعم" required> نعم، أتعهد بذلك</label>
+          </div>
+        </div>
+
+        <button type="submit" id="submitBtn" disabled>رفع وتسليم قائمة الدرجات</button>
+        <div id="statusBox" class="status-box"></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="../js/config.js"></script>
+<script src="../js/core.js"></script>
+<script>
+  const FORM_ID = "grade_sheets";
+  const MAX_FILE_SIZE = 15 * 1024 * 1024; // 15 MB
+
+  const roleSelect = document.getElementById("roleSelect");
+  const teacherSelect = document.getElementById("teacherSelect");
+  const subjectSelect = document.getElementById("subjectSelect");
+  const fileInput = document.getElementById("gradeFileInput");
+  const dropZone = document.getElementById("dropZone");
+  const fileInfo = document.getElementById("fileSelectedInfo");
+  const submitBtn = document.getElementById("submitBtn");
+  const statusBox = document.getElementById("statusBox");
+  const form = document.getElementById("gradeForm");
+  let isFormOpen = true;
+  let selectedFile = null;
+
+  function updateViewState() {
+    const auth = PortalCore.getValidAuth();
+    const emailEl = document.getElementById("userEmailDisplay");
+    const statusEl = document.getElementById("userStatusDisplay");
+    const avatarEl = document.getElementById("userAvatar");
+    const switchBtn = document.getElementById("switchAccountBtn");
+
+    if (auth) {
+      emailEl.textContent = auth.email;
+      statusEl.textContent = "✓ تم التحقق — سيتم توثيق الملف بهذا البريد";
+      statusEl.style.color = "#1e8449";
+      if (auth.picture) { avatarEl.src = auth.picture; avatarEl.style.display = "block"; }
+      switchBtn.style.display = "inline-block";
+    } else {
+      emailEl.textContent = "غير مسجل الدخول";
+      statusEl.textContent = "يرجى تسجيل الدخول بحساب Google للمتابعة";
+      statusEl.style.color = "#566573";
+      avatarEl.style.display = "none";
+      switchBtn.style.display = "none";
+    }
+
+    if (!isFormOpen) {
+      document.getElementById("closedGate").style.display = "block";
+      document.getElementById("authGate").style.display = "none";
+      document.getElementById("formBody").style.display = "none";
+    } else if (!auth) {
+      document.getElementById("closedGate").style.display = "none";
+      document.getElementById("authGate").style.display = "block";
+      document.getElementById("formBody").style.display = "none";
+    } else {
+      document.getElementById("closedGate").style.display = "none";
+      document.getElementById("authGate").style.display = "none";
+      document.getElementById("formBody").style.display = "block";
+    }
+  }
+
+  function handleLogout() {
+    PortalCore.signOut();
+    updateViewState();
+  }
+
+  function handleFileSelection(file) {
+    if (!file) return;
+    if (file.size > MAX_FILE_SIZE) {
+      alert("حجم الملف يتجاوز الحد الأقصى المسموح به (15 ميجابايت).");
+      fileInput.value = "";
+      selectedFile = null;
+      fileInfo.style.display = "none";
+      return;
+    }
+    selectedFile = file;
+    const sizeKB = (file.size / 1024).toFixed(1);
+    fileInfo.textContent = `✓ تم اختيار الملف: ${file.name} (${sizeKB} KB)`;
+    fileInfo.style.display = "block";
+  }
+
+  fileInput.addEventListener("change", () => handleFileSelection(fileInput.files[0]));
+  dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("dragover"); });
+  dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+  dropZone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropZone.classList.remove("dragover");
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      fileInput.files = e.dataTransfer.files;
+      handleFileSelection(e.dataTransfer.files[0]);
+    }
+  });
+
+  function readFileAsBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.split(",")[1]);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function populateTeachers(role, selected = "") {
+    teacherSelect.innerHTML = '<option value="">-- اختر اسم التدريسي --</option>';
+    const list = PortalCore.data && PortalCore.data.teachers ? PortalCore.data.teachers[role] : null;
+    if (role && list) {
+      teacherSelect.disabled = false;
+      list.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        if (name === selected) opt.selected = true;
+        teacherSelect.appendChild(opt);
+      });
+    } else {
+      teacherSelect.disabled = true;
+      teacherSelect.innerHTML = '<option value="">-- اختر الصفة الوظيفية أولاً --</option>';
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", async () => {
+    PortalCore.initGoogleSignIn("googleBtnGate", updateViewState);
+    updateViewState();
+
+    try {
+      const data = await PortalCore.fetchPortalData();
+      const statusCheck = PortalCore.checkFormStatus(FORM_ID);
+      isFormOpen = statusCheck.isOpen;
+      if (!isFormOpen) document.getElementById("closedMessageText").textContent = statusCheck.message;
+      if (data.settings && data.settings.academicYear) {
+        document.getElementById("termBadge").textContent = `العام الدراسي ${data.settings.academicYear} — الفصل ${data.settings.semester || ""}`;
+      }
+
+      updateViewState();
+      document.getElementById("loadingBanner").style.display = "none";
+      roleSelect.disabled = false;
+      submitBtn.disabled = false;
+
+      const saved = PortalCore.getSavedProfile();
+      if (saved && saved.role && data.teachers[saved.role]) {
+        roleSelect.value = saved.role;
+        populateTeachers(saved.role, saved.teacher || "");
+        if (saved.teacher) document.getElementById("autofillNotice").style.display = "block";
+      }
+    } catch {
+      const banner = document.getElementById("loadingBanner");
+      banner.textContent = "تعذر الاتصال بقاعدة البيانات. يرجى تحديث الصفحة.";
+      banner.style.background = "#fadbd8";
+      banner.style.color = "#c0392b";
+    }
+  });
+
+  roleSelect.addEventListener("change", () => {
+    populateTeachers(roleSelect.value);
+    PortalCore.saveProfile(roleSelect.value, "");
+  });
+  teacherSelect.addEventListener("change", () => {
+    PortalCore.saveProfile(roleSelect.value, teacherSelect.value);
+  });
+
+  document.querySelectorAll('input[name="stage"]').forEach(radio => {
+    radio.addEventListener("change", function() {
+      const stage = this.value;
+      subjectSelect.innerHTML = '<option value="">-- اختر المادة الدراسية --</option>';
+      const list = PortalCore.data && PortalCore.data.subjects ? PortalCore.data.subjects[stage] : [];
+      if (stage && list && list.length > 0) {
+        subjectSelect.disabled = false;
+        list.forEach(sub => {
+          const opt = document.createElement("option");
+          opt.value = sub;
+          opt.textContent = sub;
+          subjectSelect.appendChild(opt);
+        });
+      } else {
+        subjectSelect.disabled = true;
+        subjectSelect.innerHTML = '<option value="">-- لا توجد مواد مسجلة لهذه المرحلة --</option>';
+      }
+    });
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!selectedFile) {
+      statusBox.textContent = "يرجى اختيار ملف قائمة الدرجات أولاً.";
+      statusBox.className = "status-box status-error";
+      statusBox.style.display = "block";
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "جاري رفع الملف وحفظه في أرشيف القسم...";
+    statusBox.style.display = "none";
+
+    const currentRole = roleSelect.value;
+    const currentTeacher = teacherSelect.value;
+    PortalCore.saveProfile(currentRole, currentTeacher);
+
+    try {
+      const base64Data = await readFileAsBase64(selectedFile);
+      const email = await PortalCore.submitForm(FORM_ID, {
+        role: currentRole,
+        teacher: currentTeacher,
+        stage: document.querySelector('input[name="stage"]:checked').value,
+        studyType: document.querySelector('input[name="studyType"]:checked').value,
+        subject: subjectSelect.value,
+        subjectType: document.querySelector('input[name="subjectType"]:checked').value,
+        groups: document.getElementById("groupsInput").value.trim() || "الكل",
+        notes: document.getElementById("notesInput").value.trim(),
+        file: {
+          name: selectedFile.name,
+          mimeType: selectedFile.type || "application/octet-stream",
+          base64: base64Data
+        }
+      });
+
+      statusBox.textContent = `تم رفع قائمة الدرجات وحفظها بنجاح وتوثيقها ببريدك (${email}).`;
+      statusBox.className = "status-box status-success";
+      statusBox.style.display = "block";
+
+      form.reset();
+      selectedFile = null;
+      fileInfo.style.display = "none";
+      roleSelect.value = currentRole;
+      populateTeachers(currentRole, currentTeacher);
+      subjectSelect.disabled = true;
+      subjectSelect.innerHTML = '<option value="">-- اختر المرحلة الدراسية أولاً --</option>';
+    } catch (err) {
+      if (err.message === "AUTH_EXPIRED") {
+        alert("انتهت جلسة تسجيل الدخول بحساب Google. يرجى تسجيل الدخول مجدداً.");
+        updateViewState();
+      } else {
+        statusBox.textContent = "حدث خطأ أثناء رفع الملف، يرجى المحاولة مرة أخرى.";
+        statusBox.className = "status-box status-error";
+        statusBox.style.display = "block";
+      }
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "رفع وتسليم قائمة الدرجات";
+    }
+  });
+</script>
+
+</body>
+</html>

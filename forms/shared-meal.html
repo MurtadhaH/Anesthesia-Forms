@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>سفرة القسم المشتركة 🍽️ - قسم تقنيات التخدير</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    /* لمسات تصميم دافئة ومرحة خاصة بسفرة القسم */
+    :root {
+      --meal-accent: #d35400;
+      --meal-accent-hover: #b84700;
+      --meal-warm-bg: #fff8f0;
+      --meal-card-border: #f5cba7;
+      --meal-booked-bg: #fef5e7;
+    }
+
+    body {
+      background-color: #fdf6ee;
+      background-image: radial-gradient(#f5cba7 0.7px, transparent 0.7px);
+      background-size: 22px 22px;
+    }
+
+    .meal-container {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 8px 28px rgba(211, 84, 0, 0.1);
+      overflow: hidden;
+      border-top: 8px solid var(--meal-accent);
+    }
+
+    .meal-hero {
+      background: linear-gradient(135deg, #fff5e6 0%, #fdebd0 100%);
+      padding: 28px 32px;
+      text-align: center;
+      border-bottom: 2px dashed var(--meal-card-border);
+      position: relative;
+    }
+
+    .food-icons-row {
+      font-size: 32px;
+      letter-spacing: 10px;
+      margin-bottom: 10px;
+      animation: floatIcons 3s ease-in-out infinite;
+    }
+
+    @keyframes floatIcons {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .meal-hero h1 {
+      margin: 0 0 8px 0;
+      color: var(--meal-accent);
+      font-size: 25px;
+    }
+
+    .meal-hero p {
+      margin: 0 auto;
+      max-width: 580px;
+      color: #6e4a35;
+      font-size: 15px;
+    }
+
+    .meal-body {
+      padding: 28px 32px;
+    }
+
+    .month-switcher {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--meal-warm-bg);
+      border: 1px solid var(--meal-card-border);
+      border-radius: 10px;
+      padding: 12px 18px;
+      margin-bottom: 18px;
+    }
+
+    .month-title {
+      font-size: 17px;
+      font-weight: bold;
+      color: var(--meal-accent);
+    }
+
+    .month-btn {
+      background: #fff;
+      border: 1px solid var(--meal-card-border);
+      color: var(--meal-accent);
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    .month-btn:hover {
+      background: var(--meal-accent);
+      color: #fff;
+    }
+
+    /* شبكة بطاقات أيام الأحد والأربعاء */
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .day-card {
+      border: 2px solid #e5e8e8;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: #fff;
+      position: relative;
+    }
+
+    .day-card:hover:not(.booked):not(.past) {
+      border-color: var(--meal-accent);
+      transform: translateY(-3px);
+      box-shadow: 0 6px 14px rgba(211, 84, 0, 0.12);
+    }
+
+    .day-card.selected {
+      border-color: var(--meal-accent);
+      background: #fff3e6;
+      box-shadow: 0 0 0 3px rgba(211, 84, 0, 0.2);
+    }
+
+    .day-card.booked {
+      background: var(--meal-booked-bg);
+      border-color: #f0b27a;
+      cursor: not-allowed;
+    }
+
+    .day-card.past {
+      opacity: 0.5;
+      background: #f4f6f6;
+      cursor: not-allowed;
+    }
+
+    .day-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-bottom: 6px;
+    }
+
+    .badge-sunday { background: #e8f8f5; color: #117864; }
+    .badge-wednesday { background: #fef9e7; color: #b7950b; }
+
+    .day-date {
+      font-size: 16px;
+      font-weight: bold;
+      color: #2c3e50;
+      margin-bottom: 6px;
+    }
+
+    .day-status {
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .status-avail { color: #1e8449; }
+    .status-taken { color: var(--meal-accent); }
+
+    .host-name {
+      margin-top: 6px;
+      font-size: 13.5px;
+      font-weight: bold;
+      color: #5d4037;
+    }
+    .host-dish {
+      font-size: 12.5px;
+      color: #7f8c8d;
+      margin-top: 2px;
+    }
+
+    .btn-meal-submit {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #e67e22, #d35400);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-meal-submit:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(211, 84, 0, 0.28);
+    }
+    .btn-meal-submit:disabled {
+      background: #bdc3c7;
+      cursor: not-allowed;
+    }
+
+    /* جدول سفرة القسم الشهري */
+    .schedule-section {
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 2px dashed var(--meal-card-border);
+    }
+
+    .schedule-section h2 {
+      color: var(--meal-accent);
+      font-size: 20px;
+      margin: 0 0 14px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .schedule-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .schedule-table th {
+      background: var(--meal-accent);
+      color: #fff;
+      padding: 12px;
+      font-size: 14.5px;
+      text-align: right;
+    }
+
+    .schedule-table td {
+      padding: 12px;
+      border-bottom: 1px solid #f2e4d8;
+      font-size: 14.5px;
+      background: #fff;
+    }
+
+    .schedule-table tr:nth-child(even) td {
+      background: #fffaf5;
+    }
+
+    .pill-free {
+      background: #d4efdf;
+      color: #1e8449;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: bold;
+    }
+
+    @media (max-width: 600px) {
+      .meal-body, .meal-hero { padding: 20px; }
+      .days-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="main-wrapper">
+  <div class="meal-container">
+    <div class="top-nav" style="background: #fff3e6; border-bottom-color: #f5cba7;">
+      <a href="../index.html" style="color: #d35400;">→ العودة إلى الصفحة الرئيسية للاستمارات</a>
+      <span style="color: #873600; font-weight: bold;">ألف عافية لكادرنا 🍽️</span>
+    </div>
+
+    <header class="meal-hero">
+      <div class="food-icons-row">🍽️ 🥙 🍗 🥗 🍕 ☕</div>
+      <h1>سفرة القسم المشتركة (أحد وأربعاء)</h1>
+      <p>مساحة ودّية لتلطيف الأجواء بين تدريسيي قسم تقنيات التخدير! اختر اسمك، اكتب بريدك الإلكتروني، واحجز يومك المفضل من أيام الأحد والأربعاء لتكون ضيافة السفرة عليك، وتابع الجدول الشهري مباشرة.</p>
+    </header>
+
+    <div id="closedGate" class="closed-gate">
+      <h2>تم إغلاق الحجز حالياً 🍽️</h2>
+      <p id="closedMessageText">الحجز متوقف في الوقت الحالي.</p>
+      <a href="../index.html" class="btn-open" style="max-width: 260px; margin: 0 auto;">العودة للرئيسية</a>
+    </div>
+
+    <div id="mealBody" class="meal-body">
+      <div id="loadingBanner" class="loading-banner" style="background: #fdebd0; color: #b84700;">جاري تحميل قائمة التدريسيين وجدول السفرة... 🍲</div>
+
+      <form id="mealForm">
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="question-title" for="roleSelect">الصفة الوظيفية <span class="req">*</span></label>
+            <select id="roleSelect" required disabled>
+              <option value="">-- اختر الصفة --</option>
+              <option value="ملاك">ملاك</option>
+              <option value="محاضر">محاضر</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="question-title" for="teacherSelect">اسم التدريسي <span class="req">*</span></label>
+            <select id="teacherSelect" required disabled>
+              <option value="">-- اختر الصفة أولاً --</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="question-title" for="emailInput">البريد الإلكتروني الشخصي <span class="req">*</span></label>
+            <input type="email" id="emailInput" placeholder="example@gmail.com" required style="width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:6px;font-size:15px;direction:ltr;text-align:left;">
+          </div>
+          <div class="form-group">
+            <label class="question-title" for="dishInput">الأكلة المقترحة أو ملاحظة (اختياري) 🥘</label>
+            <input type="text" id="dishInput" placeholder="مثال: دولمة، مشاوي، فطور صباحي، مفاجأة!">
+          </div>
+        </div>
+
+        <!-- اختيار اليوم (أحد وأربعاء فقط) -->
+        <div class="form-group" style="border-bottom: none; padding-bottom: 0;">
+          <label class="question-title">اختر يومك من أيام الأحد والأربعاء المتاحة <span class="req">*</span></label>
+          <div class="month-switcher">
+            <button type="button" class="month-btn" onclick="changeMonth(-1)">‹ الشهر السابق</button>
+            <span id="monthLabel" class="month-title"></span>
+            <button type="button" class="month-btn" onclick="changeMonth(1)">الشهر القادم ›</button>
+          </div>
+          <div id="daysGrid" class="days-grid"></div>
+          <input type="hidden" id="selectedDateInput" required>
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn-meal-submit" disabled>تأكيد حجز اليوم 🍽️</button>
+        <div id="statusBox" class="status-box"></div>
+      </form>
+
+      <!-- جدول الوجبات الشهري المعروض للتدريسيين -->
+      <div class="schedule-section">
+        <h2>📅 جدول وجبات القسم لشهر <span id="scheduleMonthName"></span></h2>
+        <div style="overflow-x: auto;">
+          <table class="schedule-table">
+            <thead>
+              <tr>
+                <th>اليوم</th>
+                <th>التاريخ</th>
+                <th>التدريسي المضيف</th>
+                <th>الأكلة / الملاحظة</th>
+              </tr>
+            </thead>
+            <tbody id="scheduleTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/config.js"></script>
+<script src="../js/core.js"></script>
+<script>
+  const FORM_ID = "shared_meal";
+  const ARABIC_MONTHS = ["كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"];
+
+  const roleSelect = document.getElementById("roleSelect");
+  const teacherSelect = document.getElementById("teacherSelect");
+  const emailInput = document.getElementById("emailInput");
+  const dishInput = document.getElementById("dishInput");
+  const selectedDateInput = document.getElementById("selectedDateInput");
+  const submitBtn = document.getElementById("submitBtn");
+  const statusBox = document.getElementById("statusBox");
+  const mealForm = document.getElementById("mealForm");
+
+  let currentYear = new Date().getFullYear();
+  let currentMonth = new Date().getMonth(); // 0-11
+  let bookingsMap = {}; // { "YYYY-MM-DD": { teacher, dish, dayName } }
+  let selectedDateStr = "";
+  let selectedDayName = "";
+
+  // توليد جميع أيام الأحد (0) والأربعاء (3) في الشهر المحدد
+  function getSundaysAndWednesdays(year, month) {
+    const days = [];
+    const date = new Date(year, month, 1);
+    while (date.getMonth() === month) {
+      const dow = date.getDay();
+      if (dow === 0 || dow === 3) {
+        const yyyy = date.getFullYear();
+        const mm = String(date.getMonth() + 1).padStart(2, "0");
+        const dd = String(date.getDate()).padStart(2, "0");
+        days.push({
+          dateStr: `${yyyy}-${mm}-${dd}`,
+          displayDate: `${dd} / ${mm} / ${yyyy}`,
+          dayName: dow === 0 ? "الأحد" : "الأربعاء",
+          isSunday: dow === 0
+        });
+      }
+      date.setDate(date.getDate() + 1);
+    }
+    return days;
+  }
+
+  function changeMonth(delta) {
+    currentMonth += delta;
+    if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+    if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+    selectedDateStr = "";
+    selectedDateInput.value = "";
+    renderMonthView();
+  }
+
+  function renderMonthView() {
+    const monthText = `${ARABIC_MONTHS[currentMonth]} ${currentYear}`;
+    document.getElementById("monthLabel").textContent = monthText;
+    document.getElementById("scheduleMonthName").textContent = monthText;
+
+    const days = getSundaysAndWednesdays(currentYear, currentMonth);
+    const grid = document.getElementById("daysGrid");
+    const tbody = document.getElementById("scheduleTableBody");
+    grid.innerHTML = "";
+    tbody.innerHTML = "";
+
+    const todayStr = new Date().toISOString().split("T")[0];
+
+    days.forEach(d => {
+      const booking = bookingsMap[d.dateStr];
+      const isPast = d.dateStr < todayStr;
+
+      // 1. بطاقة الاختيار
+      const card = document.createElement("div");
+      card.className = "day-card";
+      if (booking) card.classList.add("booked");
+      else if (isPast) card.classList.add("past");
+      if (selectedDateStr === d.dateStr) card.classList.add("selected");
+
+      card.innerHTML = `
+        <span class="day-badge ${d.isSunday ? 'badge-sunday' : 'badge-wednesday'}">${d.dayName}</span>
+        <div class="day-date">${d.displayDate}</div>
+        ${booking
+          ? `<div class="day-status status-taken">محجوز ✓</div>
+             <div class="host-name">${booking.teacher}</div>
+             ${booking.dish ? `<div class="host-dish">🍽️ ${booking.dish}</div>` : ""}`
+          : isPast
+            ? `<div class="day-status" style="color:#95a5a6;">انتهى التاريخ</div>`
+            : `<div class="day-status status-avail">متاح للحجز ✨</div>`
+        }
+      `;
+
+      if (!booking && !isPast) {
+        card.addEventListener("click", () => {
+          selectedDateStr = d.dateStr;
+          selectedDayName = d.dayName;
+          selectedDateInput.value = d.dateStr;
+          renderMonthView();
+        });
+      }
+      grid.appendChild(card);
+
+      // 2. صف الجدول
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${d.dayName}</strong></td>
+        <td style="direction:ltr;text-align:right;">${d.displayDate}</td>
+        <td>${booking ? `<strong>🍽️ ${booking.teacher}</strong>` : '<span class="pill-free">متاح للحجز</span>'}</td>
+        <td>${booking ? (booking.dish || "مفاجأة القسم 😋") : "—"}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function populateTeachers(role, selected = "") {
+    teacherSelect.innerHTML = '<option value="">-- اختر اسم التدريسي --</option>';
+    const list = PortalCore.data && PortalCore.data.teachers ? PortalCore.data.teachers[role] : null;
+    if (role && list) {
+      teacherSelect.disabled = false;
+      list.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        if (name === selected) opt.selected = true;
+        teacherSelect.appendChild(opt);
+      });
+    } else {
+      teacherSelect.disabled = true;
+      teacherSelect.innerHTML = '<option value="">-- اختر الصفة أولاً --</option>';
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", async () => {
+    // تعبئة الإيميل تلقائياً إن كان مسجلاً بجوجل
+    const auth = PortalCore.getValidAuth();
+    if (auth && auth.email) emailInput.value = auth.email;
+
+    try {
+      const data = await PortalCore.fetchPortalData();
+      const statusCheck = PortalCore.checkFormStatus(FORM_ID);
+      if (!statusCheck.isOpen) {
+        document.getElementById("closedMessageText").textContent = statusCheck.message;
+        document.getElementById("closedGate").style.display = "block";
+        document.getElementById("mealBody").style.display = "none";
+        return;
+      }
+
+      // تحميل الحجوزات الحالية
+      bookingsMap = {};
+      (data.mealBookings || []).forEach(b => {
+        bookingsMap[b.date] = b;
+      });
+
+      document.getElementById("loadingBanner").style.display = "none";
+      roleSelect.disabled = false;
+      submitBtn.disabled = false;
+
+      // استرجاع بيانات التدريسي المحفوظة
+      const saved = PortalCore.getSavedProfile();
+      if (saved && saved.role && data.teachers[saved.role]) {
+        roleSelect.value = saved.role;
+        populateTeachers(saved.role, saved.teacher || "");
+      }
+
+      renderMonthView();
+    } catch {
+      const banner = document.getElementById("loadingBanner");
+      banner.textContent = "تعذر تحميل الجدول. يرجى تحديث الصفحة.";
+      banner.style.background = "#fadbd8";
+      banner.style.color = "#c0392b";
+    }
+  });
+
+  roleSelect.addEventListener("change", () => {
+    populateTeachers(roleSelect.value);
+    PortalCore.saveProfile(roleSelect.value, "");
+  });
+  teacherSelect.addEventListener("change", () => {
+    PortalCore.saveProfile(roleSelect.value, teacherSelect.value);
+  });
+
+  mealForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!selectedDateStr) {
+      statusBox.textContent = "يرجى اختيار أحد أيام الأحد أو الأربعاء المتاحة من البطاقات أعلاه أولاً 🍽️";
+      statusBox.className = "status-box status-error";
+      statusBox.style.display = "block";
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "جاري تأكيد حجزك في جدول السفرة... 🍲";
+    statusBox.style.display = "none";
+
+    const payload = {
+      formId: FORM_ID,
+      role: roleSelect.value,
+      teacher: teacherSelect.value,
+      email: emailInput.value.trim(),
+      mealDate: selectedDateStr,
+      dayName: selectedDayName,
+      dish: dishInput.value.trim()
+    };
+
+    PortalCore.saveProfile(payload.role, payload.teacher);
+
+    try {
+      await fetch(APP_CONFIG.SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      // تحديث الجدول فوراً في الصفحة
+      bookingsMap[selectedDateStr] = {
+        teacher: payload.teacher,
+        dish: payload.dish,
+        dayName: payload.dayName
+      };
+
+      statusBox.textContent = `تم حجز يوم ${payload.dayName} (${selectedDateStr}) باسمك بنجاح! ألف عافية مقدماً 🍽️✨`;
+      statusBox.className = "status-box status-success";
+      statusBox.style.display = "block";
+
+      selectedDateStr = "";
+      selectedDateInput.value = "";
+      dishInput.value = "";
+      renderMonthView();
+    } catch {
+      statusBox.textContent = "حدث خطأ أثناء الحجز، يرجى المحاولة مرة أخرى.";
+      statusBox.className = "status-box status-error";
+      statusBox.style.display = "block";
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "تأكيد حجز اليوم 🍽️";
+    }
+  });
+</script>
+
+</body>
+</html>

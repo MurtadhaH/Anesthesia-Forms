@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>استمارة متابعة الإنجاز العلمي الشهري للمقررات الدراسية</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+<div class="main-wrapper">
+  <div class="form-container">
+    <div class="top-nav">
+      <a href="../index.html">→ العودة إلى الصفحة الرئيسية للاستمارات</a>
+      <span id="termBadge" style="color: #566573; font-weight: bold;">قسم تقنيات التخدير</span>
+    </div>
+
+    <header class="form-header">
+      <div class="header-branding">
+        <img src="../logo.png" alt="شعار الجامعة الإسلامية - كلية التقنيات الطبية" class="uni-logo">
+        <div class="uni-header-text">
+          <div class="uni-meta">الجامعة الإسلامية / كلية التقنيات الطبية — قسم تقنيات التخدير</div>
+          <h1>استمارة متابعة الإنجاز العلمي الشهري للمقررات الدراسية</h1>
+        </div>
+      </div>
+      <p>تهدف هذه الاستمارة إلى متابعة مستوى الإنجاز الأكاديمي للمقررات الدراسية في قسم تقنيات التخدير، من خلال رصد عدد المحاضرات المخططة والمنفذة فعلياً، ومتابعة الكوزات والاختبارات القصيرة، وقياس نسب حضور الطلبة، فضلاً عن متابعة نسبة إنجاز مفردات المنهج الدراسي وفق الخطة العلمية والزمنية المعتمدة.</p>
+      <div class="required-note">* تشير إلى أنّ السؤال مطلوب</div>
+    </header>
+
+    <!-- شريط توثيق البريد -->
+    <div class="google-auth-card" style="margin: 0; border-radius: 0; box-shadow: none; border-bottom: 1px solid var(--border); border-right: none; background: #f8f9fa;">
+      <div class="auth-info">
+        <img id="userAvatar" class="auth-avatar" src="" alt="صورة المستخدم">
+        <div>
+          <div id="userEmailDisplay" class="auth-email">غير مسجل الدخول</div>
+          <div id="userStatusDisplay" class="auth-sub">سيتم تسجيل البريد الإلكتروني المرتبط بحسابك عند الإرسال</div>
+        </div>
+      </div>
+      <button type="button" id="switchAccountBtn" class="btn-logout" onclick="handleLogout()">تبديل الحساب</button>
+    </div>
+
+    <!-- رسالة الإغلاق (في حال أغلقت الاستمارة من ورقة الاعدادات) -->
+    <div id="closedGate" class="closed-gate">
+      <h2>هذه الاستمارة مغلقة حالياً</h2>
+      <p id="closedMessageText">التقديم غير متاح في الوقت الحالي.</p>
+      <a href="../index.html" class="btn-open" style="max-width: 260px; margin: 0 auto;">العودة للرئيسية</a>
+    </div>
+
+    <!-- بوابة تسجيل الدخول -->
+    <div id="authGate" class="auth-gate">
+      <h2>يرجى تسجيل الدخول بحساب Google للمتابعة</h2>
+      <p>لضمان موثوقية الاستمارة وتسجيل بريدك الإلكتروني تلقائياً، يرجى تسجيل الدخول بحسابك في Google.</p>
+      <div id="googleBtnGate" class="google-btn-center"></div>
+    </div>
+
+    <!-- جسم الاستمارة -->
+    <div id="formBody" class="form-body">
+      <div id="loadingBanner" class="loading-banner">جاري تحميل قائمة التدريسيين والمواد...</div>
+      <div id="autofillNotice" class="autofill-notice">✓ تم استرجاع اسمك وصفتك الوظيفية تلقائياً من بياناتك المحفوظة في المتصفح.</div>
+
+      <form id="academicForm">
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="question-title" for="roleSelect">الصفة الوظيفية للتدريسي <span class="req">*</span></label>
+            <select id="roleSelect" required disabled>
+              <option value="">-- اختر الصفة الوظيفية --</option>
+              <option value="ملاك">ملاك</option>
+              <option value="محاضر">محاضر</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="question-title" for="teacherSelect">اسم التدريسي <span class="req">*</span></label>
+            <select id="teacherSelect" required disabled>
+              <option value="">-- اختر الصفة الوظيفية أولاً --</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="question-title">المرحلة الدراسية <span class="req">*</span></label>
+            <div class="radio-group horizontal">
+              <label class="radio-option"><input type="radio" name="stage" value="الأول" required> الأول</label>
+              <label class="radio-option"><input type="radio" name="stage" value="الثاني"> الثاني</label>
+              <label class="radio-option"><input type="radio" name="stage" value="الثالث"> الثالث</label>
+              <label class="radio-option"><input type="radio" name="stage" value="الرابع"> الرابع</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="question-title">نوع الدراسة <span class="req">*</span></label>
+            <div class="radio-group horizontal">
+              <label class="radio-option"><input type="radio" name="studyType" value="صباحي" required> صباحي</label>
+              <label class="radio-option"><input type="radio" name="studyType" value="مسائي"> مسائي</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="question-title" for="subjectSelect">المادة <span class="req">*</span></label>
+            <select id="subjectSelect" required disabled>
+              <option value="">-- اختر المرحلة الدراسية أولاً --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="question-title">نوع المادة <span class="req">*</span></label>
+            <div class="radio-group horizontal" style="padding-top: 8px;">
+              <label class="radio-option"><input type="radio" name="subjectType" value="نظري" required> نظري</label>
+              <label class="radio-option"><input type="radio" name="subjectType" value="عملي"> عملي</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="question-title" for="plannedLectures">عدد المحاضرات المخطط لها حسب الجدول <span class="req">*</span></label>
+            <input type="number" id="plannedLectures" min="0" required>
+          </div>
+          <div class="form-group">
+            <label class="question-title" for="actualLectures">عدد المحاضرات الفعلية المنفذة <span class="req">*</span></label>
+            <input type="number" id="actualLectures" min="0" required>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="question-title" for="postponedLectures">عدد المحاضرات المؤجلة أو غير المنفذة <span class="req">*</span></label>
+            <input type="number" id="postponedLectures" min="0" required>
+            <div class="hint">يُحسب تلقائياً (المخططة - المنفذة) ويمكنك تعديله يدوياً</div>
+          </div>
+          <div class="form-group">
+            <label class="question-title" for="actualHours">عدد ساعات التدريس الفعلية <span class="req">*</span></label>
+            <input type="number" id="actualHours" min="0" step="0.5" required>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="question-title" for="plannedQuizzes">عدد الكوزات المخطط إجراؤها خلال الفترة <span class="req">*</span></label>
+            <input type="number" id="plannedQuizzes" min="0" required>
+          </div>
+          <div class="form-group">
+            <label class="question-title" for="actualQuizzes">عدد الكوزات المنفذة فعلياً <span class="req">*</span></label>
+            <input type="number" id="actualQuizzes" min="0" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="question-title">هل تم تصحيح الكوزات وإعلان النتائج؟ <span class="req">*</span></label>
+          <div class="radio-group horizontal">
+            <label class="radio-option"><input type="radio" name="quizzesGraded" value="نعم" required> نعم</label>
+            <label class="radio-option"><input type="radio" name="quizzesGraded" value="لا"> لا</label>
+            <label class="radio-option"><input type="radio" name="quizzesGraded" value="جزئياً"> جزئياً</label>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="question-title" for="avgAttendance">متوسط عدد الطلبة الحاضرين في المحاضرة <span class="req">*</span></label>
+            <input type="number" id="avgAttendance" min="0" required>
+          </div>
+          <div class="form-group">
+            <label class="question-title" for="completedTopics">عدد المفردات (حسب خطة المنهج) المنجزة فعلياً <span class="req">*</span></label>
+            <input type="number" id="completedTopics" min="0" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="question-title" for="completionPercentage">نسبة إنجاز المنهج (%) <span class="req">*</span></label>
+          <input type="number" id="completionPercentage" min="0" max="100" step="0.1" placeholder="مثال: 75" required>
+        </div>
+
+        <div class="form-group">
+          <label class="question-title">هل الإنجاز متوافق مع الخطة الزمنية؟ <span class="req">*</span></label>
+          <div class="radio-group horizontal">
+            <label class="radio-option"><input type="radio" name="onSchedule" value="نعم" required> نعم</label>
+            <label class="radio-option"><input type="radio" name="onSchedule" value="لا"> لا</label>
+            <label class="radio-option"><input type="radio" name="onSchedule" value="متأخر"> متأخر</label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="question-title">أتعهد بصحة المعلومات المقدمة مع توفر جميع الإثباتات عند المطالبة <span class="req">*</span></label>
+          <div class="radio-group">
+            <label class="radio-option"><input type="radio" name="pledge" value="نعم" required> نعم، أتعهد بذلك</label>
+          </div>
+        </div>
+
+        <button type="submit" id="submitBtn" disabled>إرسال الاستمارة</button>
+        <div id="statusBox" class="status-box"></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="../js/config.js"></script>
+<script src="../js/core.js"></script>
+<script>
+  const FORM_ID = "monthly_progress";
+  const roleSelect = document.getElementById("roleSelect");
+  const teacherSelect = document.getElementById("teacherSelect");
+  const subjectSelect = document.getElementById("subjectSelect");
+  const plannedInput = document.getElementById("plannedLectures");
+  const actualInput = document.getElementById("actualLectures");
+  const postponedInput = document.getElementById("postponedLectures");
+  const submitBtn = document.getElementById("submitBtn");
+  const statusBox = document.getElementById("statusBox");
+  const form = document.getElementById("academicForm");
+  let isFormOpen = true;
+
+  function updateViewState() {
+    const auth = PortalCore.getValidAuth();
+    const emailEl = document.getElementById("userEmailDisplay");
+    const statusEl = document.getElementById("userStatusDisplay");
+    const avatarEl = document.getElementById("userAvatar");
+    const switchBtn = document.getElementById("switchAccountBtn");
+
+    if (auth) {
+      emailEl.textContent = auth.email;
+      statusEl.textContent = "✓ تم التحقق — سيتم حفظ هذا البريد مع الاستمارة";
+      statusEl.style.color = "#1e8449";
+      if (auth.picture) { avatarEl.src = auth.picture; avatarEl.style.display = "block"; }
+      switchBtn.style.display = "inline-block";
+    } else {
+      emailEl.textContent = "غير مسجل الدخول";
+      statusEl.textContent = "يرجى تسجيل الدخول بحساب Google للمتابعة";
+      statusEl.style.color = "#566573";
+      avatarEl.style.display = "none";
+      switchBtn.style.display = "none";
+    }
+
+    if (!isFormOpen) {
+      document.getElementById("closedGate").style.display = "block";
+      document.getElementById("authGate").style.display = "none";
+      document.getElementById("formBody").style.display = "none";
+    } else if (!auth) {
+      document.getElementById("closedGate").style.display = "none";
+      document.getElementById("authGate").style.display = "block";
+      document.getElementById("formBody").style.display = "none";
+    } else {
+      document.getElementById("closedGate").style.display = "none";
+      document.getElementById("authGate").style.display = "none";
+      document.getElementById("formBody").style.display = "block";
+    }
+  }
+
+  function handleLogout() {
+    PortalCore.signOut();
+    updateViewState();
+  }
+
+  function populateTeachers(role, selected = "") {
+    teacherSelect.innerHTML = '<option value="">-- اختر اسم التدريسي --</option>';
+    const list = PortalCore.data && PortalCore.data.teachers ? PortalCore.data.teachers[role] : null;
+    if (role && list) {
+      teacherSelect.disabled = false;
+      list.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        if (name === selected) opt.selected = true;
+        teacherSelect.appendChild(opt);
+      });
+    } else {
+      teacherSelect.disabled = true;
+      teacherSelect.innerHTML = '<option value="">-- اختر الصفة الوظيفية أولاً --</option>';
+    }
+  }
+
+  function autoCalcPostponed() {
+    const p = parseFloat(plannedInput.value);
+    const a = parseFloat(actualInput.value);
+    if (!isNaN(p) && !isNaN(a)) postponedInput.value = Math.max(0, p - a);
+  }
+  plannedInput.addEventListener("input", autoCalcPostponed);
+  actualInput.addEventListener("input", autoCalcPostponed);
+
+  window.addEventListener("DOMContentLoaded", async () => {
+    PortalCore.initGoogleSignIn("googleBtnGate", updateViewState);
+    updateViewState();
+
+    try {
+      const data = await PortalCore.fetchPortalData();
+      const statusCheck = PortalCore.checkFormStatus(FORM_ID);
+      isFormOpen = statusCheck.isOpen;
+      if (!isFormOpen) {
+        document.getElementById("closedMessageText").textContent = statusCheck.message;
+      }
+      if (data.settings && data.settings.academicYear) {
+        document.getElementById("termBadge").textContent = `العام الدراسي ${data.settings.academicYear} — الفصل ${data.settings.semester || ""}`;
+      }
+
+      updateViewState();
+      document.getElementById("loadingBanner").style.display = "none";
+      roleSelect.disabled = false;
+      submitBtn.disabled = false;
+
+      const saved = PortalCore.getSavedProfile();
+      if (saved && saved.role && data.teachers[saved.role]) {
+        roleSelect.value = saved.role;
+        populateTeachers(saved.role, saved.teacher || "");
+        if (saved.teacher) document.getElementById("autofillNotice").style.display = "block";
+      }
+    } catch {
+      const banner = document.getElementById("loadingBanner");
+      banner.textContent = "تعذر الاتصال بقاعدة البيانات. يرجى تحديث الصفحة.";
+      banner.style.background = "#fadbd8";
+      banner.style.color = "#c0392b";
+    }
+  });
+
+  roleSelect.addEventListener("change", () => {
+    populateTeachers(roleSelect.value);
+    PortalCore.saveProfile(roleSelect.value, "");
+  });
+  teacherSelect.addEventListener("change", () => {
+    PortalCore.saveProfile(roleSelect.value, teacherSelect.value);
+  });
+
+  document.querySelectorAll('input[name="stage"]').forEach(radio => {
+    radio.addEventListener("change", function() {
+      const stage = this.value;
+      subjectSelect.innerHTML = '<option value="">-- اختر المادة الدراسية --</option>';
+      const list = PortalCore.data && PortalCore.data.subjects ? PortalCore.data.subjects[stage] : [];
+      if (stage && list && list.length > 0) {
+        subjectSelect.disabled = false;
+        list.forEach(sub => {
+          const opt = document.createElement("option");
+          opt.value = sub;
+          opt.textContent = sub;
+          subjectSelect.appendChild(opt);
+        });
+      } else {
+        subjectSelect.disabled = true;
+        subjectSelect.innerHTML = '<option value="">-- لا توجد مواد مسجلة لهذه المرحلة --</option>';
+      }
+    });
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    submitBtn.disabled = true;
+    submitBtn.textContent = "جاري التحقق وإرسال الاستمارة...";
+    statusBox.style.display = "none";
+
+    const currentRole = roleSelect.value;
+    const currentTeacher = teacherSelect.value;
+    PortalCore.saveProfile(currentRole, currentTeacher);
+
+    try {
+      const email = await PortalCore.submitForm(FORM_ID, {
+        role: currentRole,
+        teacher: currentTeacher,
+        stage: document.querySelector('input[name="stage"]:checked').value,
+        studyType: document.querySelector('input[name="studyType"]:checked').value,
+        subject: subjectSelect.value,
+        subjectType: document.querySelector('input[name="subjectType"]:checked').value,
+        plannedLectures: plannedInput.value,
+        actualLectures: actualInput.value,
+        postponedLectures: postponedInput.value,
+        actualHours: document.getElementById("actualHours").value,
+        plannedQuizzes: document.getElementById("plannedQuizzes").value,
+        actualQuizzes: document.getElementById("actualQuizzes").value,
+        quizzesGraded: document.querySelector('input[name="quizzesGraded"]:checked').value,
+        avgAttendance: document.getElementById("avgAttendance").value,
+        completedTopics: document.getElementById("completedTopics").value,
+        completionPercentage: document.getElementById("completionPercentage").value,
+        onSchedule: document.querySelector('input[name="onSchedule"]:checked').value,
+        pledge: document.querySelector('input[name="pledge"]:checked').value
+      });
+
+      statusBox.textContent = "تم استلام الاستمارة وتوثيقها ببريدك (" + email + ") بنجاح.";
+      statusBox.className = "status-box status-success";
+      statusBox.style.display = "block";
+
+      form.reset();
+      roleSelect.value = currentRole;
+      populateTeachers(currentRole, currentTeacher);
+      subjectSelect.disabled = true;
+      subjectSelect.innerHTML = '<option value="">-- اختر المرحلة الدراسية أولاً --</option>';
+    } catch (err) {
+      if (err.message === "AUTH_EXPIRED") {
+        alert("انتهت جلسة تسجيل الدخول بحساب Google. يرجى تسجيل الدخول مجدداً.");
+        updateViewState();
+      } else {
+        statusBox.textContent = "حدث خطأ أثناء الإرسال، يرجى المحاولة مرة أخرى.";
+        statusBox.className = "status-box status-error";
+        statusBox.style.display = "block";
+      }
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "إرسال الاستمارة";
+    }
+  });
+</script>
+
+</body>
+</html>
